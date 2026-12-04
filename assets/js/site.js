@@ -415,34 +415,105 @@ function initCalculator(){
 /* --- Lead forms ----------------------------------------------------------- */
 function initForms(){
   document.querySelectorAll('form.lead-form').forEach(form => {
-    form.addEventListener('submit', ev => {
-      ev.preventDefault();
-      const d = new FormData(form);
-      const note = form.querySelector('.form-note');
-      if(!d.get('first') || !d.get('email')){
-        if(note){ note.textContent = I18n.t('form.err'); note.style.color = '#b3261e'; }
-        return;
-      }
+
+    // Spam honeypot — hidden from people, irresistible to bots.
+    if(!form.querySelector('input[name="company_website"]')){
+      const hp = document.createElement('div');
+      hp.setAttribute('aria-hidden','true');
+      hp.style.cssText = 'position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden';
+      hp.innerHTML = '<label>Company website<input type="text" name="company_website" tabindex="-1" autocomplete="off"></label>';
+      form.appendChild(hp);
+    }
+
+    const note   = form.querySelector('.form-note');
+    const ok     = form.querySelector('.form-ok');
+    const button = form.querySelector('button[type="submit"]');
+    const noteDefault = note ? note.textContent : '';
+
+    const say = (msg, colour) => {
+      if(!note) return;
+      note.textContent = msg;
+      note.style.color = colour || '';
+    };
+
+    const payloadFrom = (d) => ({
+      first: d.get('first') || '',
+      last: d.get('last') || '',
+      email: d.get('email') || '',
+      phone: d.get('phone') || '',
+      location: d.get('location') || '',
+      ptype: d.get('ptype') || '',
+      service: d.get('service') || '',
+      bill: d.get('bill') || '',
+      company: d.get('company') || '',
+      sector: d.get('sector') || '',
+      message: d.get('message') || '',
+      calccontext: d.get('calccontext') || '',
+      company_website: d.get('company_website') || '',
+      page: location.pathname,
+      lang: (typeof I18n !== 'undefined' && I18n.lang) ? I18n.lang : 'en'
+    });
+
+    // Last resort so an enquiry is never lost: hand it to the visitor's mail app.
+    const mailtoFallback = (p) => {
       const lines = [
         'New enquiry from taesolar.net', '',
-        'Name: ' + (d.get('first')||'') + ' ' + (d.get('last')||''),
-        'Email: ' + (d.get('email')||''),
-        'Phone / LINE: ' + (d.get('phone')||'—'),
-        'Area: ' + (d.get('location')||'—'),
-        'Property type: ' + (d.get('ptype')||'—'),
-        'Service: ' + (d.get('service')||'—'),
-        'Monthly bill: ' + (d.get('bill')||'—'),
-        d.get('calccontext') ? 'Calculator estimate: ' + d.get('calccontext') : '',
-        '', 'Message:', (d.get('message')||'—'),
-        '', 'Page: ' + location.href
+        'Name: ' + p.first + ' ' + p.last,
+        'Email: ' + p.email,
+        'Phone / LINE: ' + (p.phone || '—'),
+        'Area: ' + (p.location || '—'),
+        'Property type: ' + (p.ptype || '—'),
+        'Service: ' + (p.service || '—'),
+        'Monthly bill: ' + (p.bill || '—'),
+        p.calccontext ? 'Calculator estimate: ' + p.calccontext : '',
+        '', 'Message:', (p.message || '—')
       ].filter(Boolean).join('\n');
-
-      const subject = 'Solar enquiry — ' + (d.get('first')||'') + ' ' + (d.get('last')||'');
       window.location.href = 'mailto:info@taesolar.net?subject=' +
-        encodeURIComponent(subject) + '&body=' + encodeURIComponent(lines);
+        encodeURIComponent('Solar enquiry — ' + p.first + ' ' + p.last) +
+        '&body=' + encodeURIComponent(lines);
+    };
 
-      const ok = form.querySelector('.form-ok');
+    form.addEventListener('submit', async ev => {
+      ev.preventDefault();
+      const d = new FormData(form);
+
+      if(!d.get('first') || !d.get('email')){
+        say(I18n.t('form.err'), '#b3261e');
+        return;
+      }
+
+      const payload = payloadFrom(d);
+      if(button){ button.disabled = true; button.dataset.label = button.textContent; button.textContent = I18n.t('form.sending'); }
+      say(I18n.t('form.sending'));
+
+      let sent = false, configured = true;
+      try {
+        const r = await fetch('/api/enquiry', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if(r.ok){ sent = true; }
+        else {
+          const body = await r.json().catch(() => ({}));
+          if(body && body.reason === 'not_configured') configured = false;
+        }
+      } catch(e){ /* offline or blocked — fall through */ }
+
+      if(button){ button.disabled = false; button.textContent = button.dataset.label || I18n.t('form.send'); }
+
+      if(sent){
+        form.reset();
+        say('');
+        if(ok){ ok.hidden = false; ok.textContent = I18n.t('form.sent'); }
+        return;
+      }
+
+      // Couldn't send server-side — don't lose the lead.
+      say(I18n.t('form.failed'), '#b3261e');
       if(ok){ ok.hidden = false; ok.textContent = I18n.t('form.ok'); }
+      mailtoFallback(payload);
+      setTimeout(() => say(noteDefault), 8000);
     });
   });
 }

@@ -107,7 +107,7 @@ const I18N = {
     'proc.s3.t':'Installation','proc.s3.p':'Our team installs to specification, handles the paperwork and commissions the system.',
     'proc.s4.t':'Aftercare','proc.s4.p':'Monitoring, maintenance and support for the life of the system.',
 
-    'rev.eyebrow':'What Our Customers Say','rev.h2':'Trusted by homes and businesses in Phuket',
+    'rev.eyebrow':'What Our Customers Say','rev.h2':'Trusted across Phuket, Krabi and beyond',
     'rev.meta':'Google reviews','rev.cta':'Read all reviews on Google',
 
     'loc.eyebrow':'Find Us','loc.h2':'A real office in Kathu, Phuket',
@@ -127,6 +127,9 @@ const I18N = {
     'form.note':'We\'ll reply within one working day. Your details are only used to prepare your quote.',
     'form.ok':'Thank you — your request has been prepared. Your email app should open; if it doesn\'t, please call or LINE us directly.',
     'form.err':'Please add your name and email so we can reply.',
+    'form.sending':'Sending…',
+    'form.sent':'Thank you — your enquiry is on its way. We\'ll reply within one working day.',
+    'form.failed':'We couldn\'t send that automatically. Opening your email app instead — or call us on +66 63 645 8649.',
 
     'foot.blurb':'Custom solar solutions for homes and businesses across Phuket and southern Thailand. Honest advice, quality workmanship and long-term support.',
     'foot.explore':'Explore','foot.contact':'Contact','foot.legal':'Legal',
@@ -227,7 +230,7 @@ const I18N = {
     'proc.s3.t':'ติดตั้ง','proc.s3.p':'ทีมงานติดตั้งตามสเปก ดำเนินเอกสาร และทดสอบระบบให้พร้อมใช้งาน',
     'proc.s4.t':'ดูแลหลังติดตั้ง','proc.s4.p':'ติดตามผล บำรุงรักษา และให้การสนับสนุนตลอดอายุการใช้งาน',
 
-    'rev.eyebrow':'เสียงจากลูกค้า','rev.h2':'ได้รับความไว้วางใจจากบ้านและธุรกิจในภูเก็ต',
+    'rev.eyebrow':'เสียงจากลูกค้า','rev.h2':'ได้รับความไว้วางใจทั้งภูเก็ต กระบี่ และพื้นที่ใกล้เคียง',
     'rev.meta':'รีวิวจาก Google','rev.cta':'อ่านรีวิวทั้งหมดบน Google',
 
     'loc.eyebrow':'ที่ตั้งของเรา','loc.h2':'สำนักงานจริงที่กะทู้ ภูเก็ต',
@@ -247,6 +250,9 @@ const I18N = {
     'form.note':'เราจะตอบกลับภายใน 1 วันทำการ ข้อมูลของคุณใช้เพื่อจัดทำใบเสนอราคาเท่านั้น',
     'form.ok':'ขอบคุณ — เราเตรียมคำขอของคุณแล้ว แอปอีเมลจะเปิดขึ้น หากไม่เปิด กรุณาโทรหรือติดต่อทาง LINE',
     'form.err':'กรุณากรอกชื่อและอีเมลเพื่อให้เราติดต่อกลับได้',
+    'form.sending':'กำลังส่ง…',
+    'form.sent':'ขอบคุณครับ — ส่งคำขอของคุณเรียบร้อยแล้ว เราจะติดต่อกลับภายใน 1 วันทำการ',
+    'form.failed':'ส่งอัตโนมัติไม่สำเร็จ ระบบจะเปิดแอปอีเมลให้แทน หรือโทรหาเราที่ +66 63 645 8649',
 
     'foot.blurb':'ระบบโซลาร์ที่ออกแบบเฉพาะสำหรับบ้านและธุรกิจทั่วภูเก็ตและภาคใต้ คำแนะนำตามจริง งานติดตั้งคุณภาพ และการดูแลระยะยาว',
     'foot.explore':'เมนู','foot.contact':'ติดต่อ','foot.legal':'ข้อกำหนด',
@@ -347,7 +353,7 @@ const I18N = {
     'proc.s3.t':'Монтаж','proc.s3.p':'Наша команда выполняет монтаж по спецификации, готовит документы и вводит систему в работу.',
     'proc.s4.t':'Обслуживание','proc.s4.p':'Мониторинг, техобслуживание и поддержка на весь срок службы системы.',
 
-    'rev.eyebrow':'Отзывы клиентов','rev.h2':'Нам доверяют дома и компании на Пхукете',
+    'rev.eyebrow':'Отзывы клиентов','rev.h2':'Нам доверяют на Пхукете, в Краби и за их пределами',
     'rev.meta':'Отзывы Google','rev.cta':'Все отзывы в Google',
 
     'loc.eyebrow':'Как нас найти','loc.h2':'Реальный офис в Катху, Пхукет',
@@ -367,6 +373,9 @@ const I18N = {
     'form.note':'Ответим в течение одного рабочего дня. Ваши данные используются только для подготовки расчёта.',
     'form.ok':'Спасибо — запрос подготовлен. Должно открыться почтовое приложение; если нет, позвоните или напишите нам в LINE.',
     'form.err':'Укажите, пожалуйста, имя и эл. почту, чтобы мы могли ответить.',
+    'form.sending':'Отправка…',
+    'form.sent':'Спасибо — ваш запрос отправлен. Мы ответим в течение одного рабочего дня.',
+    'form.failed':'Не удалось отправить автоматически. Открываем почтовое приложение — или позвоните нам: +66 63 645 8649.',
 
     'foot.blurb':'Солнечные решения для домов и бизнеса на Пхукете и юге Таиланда. Честный совет, качественный монтаж и долгосрочная поддержка.',
     'foot.explore':'Разделы','foot.contact':'Контакты','foot.legal':'Правовая информация',
@@ -467,7 +476,7 @@ const I18N = {
     'proc.s3.t':'安装施工','proc.s3.p':'团队按规格施工，办理相关手续，并完成系统调试。',
     'proc.s4.t':'后续维护','proc.s4.p':'在系统整个使用寿命期内提供监测、维护与技术支持。',
 
-    'rev.eyebrow':'客户评价','rev.h2':'深受普吉住宅与企业客户信赖',
+    'rev.eyebrow':'客户评价','rev.h2':'深受普吉、甲米及周边客户信赖',
     'rev.meta':'谷歌评价','rev.cta':'在谷歌查看全部评价',
 
     'loc.eyebrow':'找到我们','loc.h2':'普吉卡图的实体办公室',
@@ -487,6 +496,9 @@ const I18N = {
     'form.note':'我们会在一个工作日内回复。您的信息仅用于准备报价。',
     'form.ok':'感谢您——需求已准备好。邮件应用应会打开；若未打开，请直接致电或通过LINE联系我们。',
     'form.err':'请填写您的姓名和电子邮件，以便我们回复。',
+    'form.sending':'发送中…',
+    'form.sent':'感谢您——您的询问已发送。我们将在一个工作日内回复。',
+    'form.failed':'无法自动发送。正在打开您的邮件应用，或致电 +66 63 645 8649。',
 
     'foot.blurb':'为普吉及泰南地区的住宅与企业提供定制太阳能解决方案。诚实建议、优质施工与长期支持。',
     'foot.explore':'导航','foot.contact':'联系方式','foot.legal':'法律信息',
