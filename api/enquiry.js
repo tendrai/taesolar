@@ -4,12 +4,14 @@
  * Receives website enquiries and emails them to the office.
  *
  * Environment variables (set in Vercel → Project → Settings → Environment Variables):
- *   RESEND_API_KEY  required — API key from https://resend.com
+ * Set EITHER provider — whichever is present wins (Resend takes priority):
+ *   RESEND_API_KEY  API key from https://resend.com (needs a verified domain)
+ *   WEB3FORMS_KEY   access key from https://web3forms.com (no domain setup)
  *   MAIL_TO         optional — defaults to info@taesolar.net
- *   MAIL_FROM       optional — defaults to "TAE Solar Website <website@taesolar.net>"
+ *   MAIL_FROM       optional — defaults to "TAE Solar Website <website@send.taesolar.net>"
  *                   MUST be an address on a domain verified in Resend.
  *
- * If RESEND_API_KEY is missing the function returns 503 with reason
+ * If neither key is set the function returns 503 with reason
  * "not_configured". The front-end treats that as a signal to fall back to
  * opening the visitor's email client, so enquiries are never silently lost.
  */
@@ -67,15 +69,17 @@ export default async function handler(req, res) {
     return res.status(400).json({ ok: false, reason: 'invalid_input' });
   }
 
-  const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) {
-    // Not set up yet — tell the client so it can fall back to mailto.
+  const resendKey = process.env.RESEND_API_KEY;
+  const web3Key   = process.env.WEB3FORMS_KEY;
+
+  if (!resendKey && !web3Key) {
+    // Neither provider set up — tell the client so it can fall back to mailto.
     return res.status(503).json({ ok: false, reason: 'not_configured' });
   }
 
   const to = process.env.MAIL_TO || 'info@taesolar.net';
-  const from = process.env.MAIL_FROM || 'TAE Solar Website <website@taesolar.net>';
   const fullName = [data.first, data.last].filter(Boolean).join(' ');
+  const subject = `Solar enquiry — ${fullName}`;
 
   const rows = [
     ['Name', fullName],
@@ -97,41 +101,48 @@ export default async function handler(req, res) {
     rows.map(([k, v]) => `${k}: ${v}`).join('\n') +
     `\n\nMessage:\n${data.message || '—'}\n`;
 
-  const html =
-    `<h2 style="font-family:system-ui,sans-serif;margin:0 0 16px">New enquiry from taesolar.net</h2>` +
-    `<table style="font-family:system-ui,sans-serif;font-size:14px;border-collapse:collapse">` +
-    rows.map(([k, v]) =>
-      `<tr><td style="padding:4px 14px 4px 0;color:#555;vertical-align:top"><b>${esc(k)}</b></td>` +
-      `<td style="padding:4px 0">${esc(v)}</td></tr>`
-    ).join('') +
-    `</table>` +
-    `<p style="font-family:system-ui,sans-serif;font-size:14px;margin-top:18px"><b>Message</b><br>` +
-    `${esc(data.message || '—').replace(/\n/g, '<br>')}</p>`;
-
   try {
-    const r = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        from,
-        to: [to],
-        reply_to: data.email,   // hitting Reply goes straight to the customer
-        subject: `Solar enquiry — ${fullName}`,
-        text,
-        html
-      })
-    });
+    if (resendKey) {
+      // --- Resend: proper branded sending, needs a verified domain ---
+      const from = process.env.MAIL_FROM || 'TAE Solar Website <website@send.taesolar.net>';
+      const html =
+        `<h2 style="font-family:system-ui,sans-serif;margin:0 0 16px">New enquiry from taesolar.net</h2>` +
+        `<table style="font-family:system-ui,sans-serif;font-size:14px;border-collapse:collapse">` +
+        rows.map(([k, v]) =>
+          `<tr><td style="padding:4px 14px 4px 0;color:#555;vertical-align:top"><b>${esc(k)}</b></td>` +
+          `<td style="padding:4px 0">${esc(v)}</td></tr>`).join('') +
+        `</table><p style="font-family:system-ui,sans-serif;font-size:14px;margin-top:18px"><b>Message</b><br>` +
+        `${esc(data.message || '—').replace(/\n/g, '<br>')}</p>`;
 
-    if (!r.ok) {
-      const detail = await r.text().catch(() => '');
-      console.error('Resend rejected the message:', r.status, detail.slice(0, 500));
-      return res.status(502).json({ ok: false, reason: 'send_failed' });
+      const r = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${resendKey}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ from, to: [to], reply_to: data.email, subject, text, html })
+      });
+      if (!r.ok) {
+        const detail = await r.text().catch(() => '');
+        console.error('Resend rejected the message:', r.status, detail.slice(0, 500));
+        return res.status(502).json({ ok: false, reason: 'send_failed' });
+      }
+      return res.status(200).json({ ok: true, via: 'resend' });
     }
 
-    return res.status(200).json({ ok: true });
+    // --- Web3Forms: no domain verification, no DNS ---
+    const payload = { access_key: web3Key, subject, from_name: 'TAE Solar Website', email: data.email, message: text };
+    for (const [k, v] of rows) payload[k] = v;
+
+    const r = await fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const out = await r.json().catch(() => ({}));
+    if (!r.ok || out.success === false) {
+      console.error('Web3Forms rejected the message:', r.status, JSON.stringify(out).slice(0, 500));
+      return res.status(502).json({ ok: false, reason: 'send_failed' });
+    }
+    return res.status(200).json({ ok: true, via: 'web3forms' });
+
   } catch (err) {
     console.error('Enquiry send error:', err && err.message);
     return res.status(502).json({ ok: false, reason: 'send_failed' });
